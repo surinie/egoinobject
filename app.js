@@ -95,6 +95,7 @@ function drawDock() {
 
 function syncUI() {
   drawDock();
+  document.documentElement.classList.toggle("is-done", app.dataset.mode === "done");
   document.querySelectorAll(".tab[data-tab]").forEach((t) =>
     t.classList.toggle("active", t.dataset.tab === app.dataset.tab));
   document.querySelectorAll(".thumb.layout").forEach((t) =>
@@ -449,16 +450,42 @@ $("#btnRestart").addEventListener("click", () => {
 });
 
 /* ---------- 9. 화면 맞춤 (421×749 원본 비율 유지) ---------- */
+const isFullscreen = () =>
+  !!document.fullscreenElement || !!document.webkitFullscreenElement ||
+  matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
+
 function fit() {
+  const vp = $("#viewport");
+  const full = isFullscreen();
+  document.documentElement.classList.toggle("is-fullscreen", full);
+  if (full) {
+    // 전체화면 : 화면 가로·세로에 맞춰 꽉 차게, 가운데 정렬
+    const sc = Math.min(innerWidth / 421, innerHeight / 749);
+    app.style.transform = `scale(${sc})`;
+    vp.style.padding = "0";
+    vp.style.height = `${innerHeight}px`;
+    return;
+  }
   const pad = innerWidth > 461 ? 40 : 0;
   const sc = Math.min(1, innerWidth / 421);
   app.style.transform = sc < 1 ? `scale(${sc})` : "";
-  const vp = $("#viewport");
   vp.style.padding = `${pad}px 0`;
   vp.style.height = `${749 * sc + pad * 2}px`;
 }
 addEventListener("resize", fit);
+document.addEventListener("fullscreenchange", fit);
+document.addEventListener("webkitfullscreenchange", fit);
 fit();
+
+/* 접속 후 첫 터치/클릭에 전체화면 전환
+   (브라우저 정책상 사용자 동작 없이 바로 전환은 불가. iPhone Safari는 미지원 → 홈 화면에 추가 시 전체화면) */
+function goFullscreen() {
+  if (isFullscreen()) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req) Promise.resolve(req.call(el, { navigationUI: "hide" })).catch(() => {});
+}
+document.addEventListener("pointerdown", goFullscreen, { once: true, capture: true });
 
 
 document.fonts?.ready.then(detectLogoFont);

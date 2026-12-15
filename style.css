@@ -20,6 +20,12 @@ body {
 button { font: inherit; background: none; border: 0; cursor: pointer; color: inherit; }
 
 .viewport { display: flex; justify-content: center; padding: 40px 0; }
+/* 전체화면 : 상단 바를 맨 위에 붙이고, 남는 아래 공간은 하단 패널과 같은 검정 (완료 화면은 흰색) */
+.is-fullscreen, .is-fullscreen body, .is-fullscreen .viewport { background: var(--ink); overflow: hidden; }
+.is-fullscreen.is-done, .is-fullscreen.is-done body, .is-fullscreen.is-done .viewport { background: var(--paper); }
+.is-fullscreen .viewport { align-items: flex-start; }
+.is-fullscreen .app { transform-origin: top center; background: linear-gradient(var(--paper) 700px, var(--ink) 700px); }
+.is-fullscreen.is-done .app { background: var(--paper); }
 .app {
   position: relative;
   width: 421px;
