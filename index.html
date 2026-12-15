@@ -19,7 +19,7 @@
       h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
     })(document);
   </script>
-  <link rel="stylesheet" href="style.css?v=202612160520" />
+  <link rel="stylesheet" href="style.css?v=202612160534" />
 </head>
 <body>
 <div class="viewport" id="viewport">
@@ -47,19 +47,8 @@
 
     <!-- 4. 저장 완료 화면 (상단 바만 유지, 나머지 전체) -->
     <section class="done-screen" aria-live="polite">
-      <div class="done-photo">
-        <img id="resultImg" alt="완성 이미지" />
-      </div>
-      <p class="done-title">저장 완료</p>
-      <p class="done-sub">기기의 사진 또는 다운로드 폴더에서 확인할 수 있어요</p>
-
-      <svg class="done-steps" width="421" height="150" viewBox="0 0 421 150" shape-rendering="crispEdges" aria-hidden="true">
-        <rect x="0" y="39" width="421" height="111" fill="#000"/>
-        <rect x="0" y="26" width="13" height="13" fill="#000"/>
-        <rect x="380" y="39" width="13" height="13" fill="#fff"/>
-        <rect x="408" y="26" width="13" height="13" fill="#000"/>
-      </svg>
-      <button class="btn-restart" id="btnRestart">다시하기</button>
+      <img class="done-photo" id="resultImg" alt="완성 이미지" />
+      <button class="btn-restart" id="btnRestart">try again</button>
     </section>
 
     <!-- 3. DOCK : 탭 모양(픽셀 계단)은 SVG 한 장으로 그려서 선이 끊기지 않게 -->
@@ -102,6 +91,6 @@
     </section>
   </main>
 </div>
-<script src="app.js?v=202612160520"></script>
+<script src="app.js?v=202612160534"></script>
 </body>
 </html>
