@@ -179,9 +179,12 @@ function drawBands() {
 
 /* layout 2·3 : 그래픽 블록 + 사진 (참고 이미지 1·2 비율 그대로, 1659×2212 → 900×1200) */
 const SPLIT_Y = 630;                       // 1162 / 2212
-const LIME = "#dbe64e";
-const DOT_COLOR = { orange: "#f55a06", blue: "#4b55ff", maroon: "#7a2a3c" };
-
+// 스타일별 컬러 조합 (참고 이미지에서 추출)
+const SCHEMES = {
+  orange: { bg: "#dbe64e", fg: "#f55a06" },   // 연두 + 주황 : 물방울
+  blue:   { bg: "#ffcf64", fg: "#4d5ef7" },   // 노랑 + 파랑 : 체크
+  maroon: { bg: "#8b8bef", fg: "#632633" },   // 라벤더 + 자주 : 삼각형
+};
 function drawPhoto(x, y, w, h) {
   const s = Math.max(w / photo.width, h / photo.height);
   const dw = photo.width * s, dh = photo.height * s;
@@ -192,13 +195,13 @@ function drawPhoto(x, y, w, h) {
 }
 
 // 엇갈린 물방울 무늬. firstRow = 첫 줄 중심 y, x0 = 첫 줄 첫 점 중심 x (영역 기준)
-function drawDots(x, y, w, h, color, firstRow, x0) {
+function drawDots(x, y, w, h, sc, firstRow, x0) {
   const k = 1;                              // 고정 크기 (size 슬라이더 없음)
   const step = 194.8, r = 50.7;
   ctx.save();
   ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  ctx.fillStyle = LIME; ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = color;
+  ctx.fillStyle = sc.bg; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = sc.fg;
   for (let row = -2; y + firstRow * k + row * step < y + h + r; row++) {
     const cy = y + firstRow * k + row * step;
     const off = (Math.abs(row) % 2) * step / 2;
@@ -209,29 +212,64 @@ function drawDots(x, y, w, h, color, firstRow, x0) {
   ctx.restore();
 }
 
-// 이미지 2 왼쪽 아래 : 색 블록 + 눈 두 개
-function drawEyes(x, y, w, h, color) {
-  ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
-  ctx.lineWidth = 7.6; ctx.strokeStyle = LIME;
+// 체크 (참고 이미지 000 : 7칸 × 행 높이 107.3, 첫 줄은 76.5만 보임, 왼쪽 위 = 파랑)
+function drawChecker(x, y, w, h, sc) {
+  const cw = W / 7, ch = 107.3, first = 76.5;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = sc.bg; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = sc.fg;
+  for (let r = 0, ty = y + first - ch; ty < y + h; r++, ty += ch)
+    for (let c = 0, tx = x; tx < x + w; c++, tx += cw)
+      if ((r + c) % 2 === 0) ctx.fillRect(Math.round(tx), Math.round(ty), Math.ceil(cw), Math.ceil(ch));
+  ctx.restore();
+}
+
+// 삼각형 (참고 이미지 0000 : 6칸 × 행 높이 140.7, 위 5px 여백, 칸마다 오른쪽 아래 삼각형 = 자주)
+function drawTriangles(x, y, w, h, sc) {
+  const cw = W / 6, ch = 140.7, top = 5;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = sc.bg; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = sc.fg;
+  for (let ty = y + top; ty < y + h; ty += ch)
+    for (let tx = x; tx < x + w; tx += cw) {
+      ctx.beginPath();
+      ctx.moveTo(tx, ty + ch); ctx.lineTo(tx + cw, ty); ctx.lineTo(tx + cw, ty + ch); ctx.closePath();
+      ctx.fill();
+    }
+  ctx.restore();
+}
+
+function drawStyleBlock(x, y, w, h, pattern, dotFirstRow, dotX0) {
+  const sc = SCHEMES[pattern];
+  if (pattern === "blue") drawChecker(x, y, w, h, sc);
+  else if (pattern === "maroon") drawTriangles(x, y, w, h, sc);
+  else drawDots(x, y, w, h, sc, dotFirstRow, dotX0);
+}
+
+// 이미지 2 왼쪽 아래 : 진한 색 블록 + 밝은 색 눈 두 개 (스타일 컬러 조합을 따라감)
+function drawEyes(x, y, w, h, sc) {
+  ctx.fillStyle = sc.fg; ctx.fillRect(x, y, w, h);
+  ctx.lineWidth = 7.6; ctx.strokeStyle = sc.bg;
   const R = 54.8, cy = 925;
   ctx.beginPath(); ctx.arc(171.4, cy, R, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(277.2, cy, R, 0, Math.PI * 2);   // 오른쪽 눈이 왼쪽 눈 윤곽을 덮음
-  ctx.fillStyle = color; ctx.fill(); ctx.stroke();
-  ctx.fillStyle = LIME;
+  ctx.fillStyle = sc.fg; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = sc.bg;
   ctx.beginPath(); ctx.arc(193.1, 909.8, 12.5, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(297.3, 909.8, 12.5, 0, Math.PI * 2); ctx.fill();
 }
 
 function drawBase() {
   const L = doc.layout;
-  const c = L ? DOT_COLOR[L.pattern] : null;
-  if (L?.type === "bottom") {                       // 이미지 1 : 위 사진 / 아래 물방울
+  if (L?.type === "bottom") {                       // 위 사진 / 아래 패턴
     drawPhoto(0, 0, W, SPLIT_Y);
-    drawDots(0, SPLIT_Y, W, H - SPLIT_Y, c, 86.8, 17.4);
-  } else if (L?.type === "side") {                  // 이미지 2 : 왼쪽 물방울+눈 / 오른쪽 사진
+    drawStyleBlock(0, SPLIT_Y, W, H - SPLIT_Y, L.pattern, 86.8, 17.4);
+  } else if (L?.type === "side") {                  // 왼쪽 패턴+눈 / 오른쪽 사진
     drawPhoto(W / 2, 0, W / 2, H);
-    drawDots(0, 0, W / 2, SPLIT_Y, c, 120.4, 36.9);
-    drawEyes(0, SPLIT_Y, W / 2, H - SPLIT_Y, c);
+    drawStyleBlock(0, 0, W / 2, SPLIT_Y, L.pattern, 120.4, 36.9);
+    drawEyes(0, SPLIT_Y, W / 2, H - SPLIT_Y, SCHEMES[L.pattern]);
   } else {
     drawPhoto(0, 0, W, H);
     if (L?.type === "bands") drawBands();

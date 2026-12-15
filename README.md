@@ -38,6 +38,8 @@ assets/         이미지 요소
 
 스탬프는 `app.js`의 `PATTERNS`에 같은 그리드 데이터로 들어 있어서 캔버스에서 크기·색을 바꿔 그립니다. 스탬프를 추가하려면 SVG 한 장과 `PATTERNS` 항목 하나를 함께 추가하면 됩니다.
 
+레이아웃 2·3의 스타일: 주황 = 연두+주황 물방울 / 파랑 = 노랑+파랑 체크 / 자주 = 라벤더+자주 삼각형 (레이아웃 3의 눈 블록도 같은 조합)
+
 폰트: 로고·텍스트 = Adobe Fonts kit `blb3bbb` (app.js의 LOGO_FONT_FAMILY로 고정 가능), UI = Inter (Google Fonts)
 
 ## 로컬 실행
