@@ -171,25 +171,75 @@ function drawPattern(name, x, y, cell, color, c = ctx) {
     row.forEach((rx) => c.fillRect(Math.round(x + rx * cell), Math.round(y + ry * cell), Math.ceil(cell), Math.ceil(cell))));
 }
 
-function layoutRegions(type, tile) {
-  if (type === "bands")  return [{ x: 0, y: 0, w: W, h: tile }, { x: 0, y: H - tile, w: W, h: tile }];
-  if (type === "bottom") return [{ x: 0, y: H / 2, w: W, h: H / 2 }];
-  if (type === "side")   return [{ x: 0, y: 0, w: W / 2, h: H }];
-  return [];
+/* layout 1 : 위·아래 픽셀 패턴 띠 (사진은 전체) */
+function drawBands() {
+  const L = doc.layout, tile = GRID * L.cell;
+  for (const y of [0, H - tile]) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, y, W, tile); ctx.clip();
+    for (let tx = 0; tx < W; tx += tile) drawPattern(L.pattern, tx, y, L.cell, PATTERNS[L.pattern].color);
+    ctx.restore();
+  }
 }
 
-function drawLayout() {
-  const L = doc.layout; if (!L) return;
-  const tile = GRID * L.cell;
-  for (const r of layoutRegions(L.type, tile)) {
-    ctx.save();
-    ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
-    // 아래쪽 밴드는 하단 기준으로 맞춰서 패턴이 잘리지 않게
-    const oy = r.y + ((r.h % tile) && r.y > 0 ? (r.h % tile) : 0);
-    for (let ty = oy - tile; ty < r.y + r.h; ty += tile)
-      for (let tx = r.x; tx < r.x + r.w; tx += tile)
-        drawPattern(L.pattern, tx, ty, L.cell, PATTERNS[L.pattern].color);
-    ctx.restore();
+/* layout 2·3 : 그래픽 블록 + 사진 (참고 이미지 1·2 비율 그대로, 1659×2212 → 900×1200) */
+const SPLIT_Y = 630;                       // 1162 / 2212
+const LIME = "#dbe64e";
+const DOT_COLOR = { orange: "#f55a06", blue: "#4b55ff", maroon: "#7a2a3c" };
+
+function drawPhoto(x, y, w, h) {
+  const s = Math.max(w / photo.width, h / photo.height);
+  const dw = photo.width * s, dh = photo.height * s;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.drawImage(photo, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.restore();
+}
+
+// 엇갈린 물방울 무늬. firstRow = 첫 줄 중심 y, x0 = 첫 줄 첫 점 중심 x (영역 기준)
+function drawDots(x, y, w, h, color, firstRow, x0) {
+  const k = doc.layout.cell / 22.5;        // size 슬라이더 (기본 9 → 원본 크기)
+  const step = 194.8 * k, r = 50.7 * k;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = LIME; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = color;
+  for (let row = -2; y + firstRow * k + row * step < y + h + r; row++) {
+    const cy = y + firstRow * k + row * step;
+    const off = (Math.abs(row) % 2) * step / 2;
+    for (let cx = x + x0 * k + off - step * 3; cx < x + w + r; cx += step) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+// 이미지 2 왼쪽 아래 : 색 블록 + 눈 두 개
+function drawEyes(x, y, w, h, color) {
+  ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
+  ctx.lineWidth = 7.6; ctx.strokeStyle = LIME;
+  const R = 54.8, cy = 925;
+  ctx.beginPath(); ctx.arc(171.4, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(277.2, cy, R, 0, Math.PI * 2);   // 오른쪽 눈이 왼쪽 눈 윤곽을 덮음
+  ctx.fillStyle = color; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = LIME;
+  ctx.beginPath(); ctx.arc(193.1, 909.8, 12.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(297.3, 909.8, 12.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawBase() {
+  const L = doc.layout;
+  const c = L ? DOT_COLOR[L.pattern] : null;
+  if (L?.type === "bottom") {                       // 이미지 1 : 위 사진 / 아래 물방울
+    drawPhoto(0, 0, W, SPLIT_Y);
+    drawDots(0, SPLIT_Y, W, H - SPLIT_Y, c, 86.8, 17.4);
+  } else if (L?.type === "side") {                  // 이미지 2 : 왼쪽 물방울+눈 / 오른쪽 사진
+    drawPhoto(W / 2, 0, W / 2, H);
+    drawDots(0, 0, W / 2, SPLIT_Y, c, 120.4, 36.9);
+    drawEyes(0, SPLIT_Y, W / 2, H - SPLIT_Y, c);
+  } else {
+    drawPhoto(0, 0, W, H);
+    if (L?.type === "bands") drawBands();
   }
 }
 
@@ -217,11 +267,7 @@ function drawLetter(l) {
 function render() {
   ctx.clearRect(0, 0, W, H);
   if (!photo) return;
-  // cover-fit
-  const s = Math.max(W / photo.width, H / photo.height);
-  const dw = photo.width * s, dh = photo.height * s;
-  ctx.drawImage(photo, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  drawLayout();
+  drawBase();
   doc.stamps.forEach((st) => {
     const half = (GRID * st.cell) / 2;
     drawPattern(st.pattern, st.x - half, st.y - half, st.cell, st.color);
@@ -285,6 +331,13 @@ canvas.addEventListener("pointercancel", endStroke);
 /* ---------- 8. 바인딩 ---------- */
 document.querySelectorAll(".tab[data-tab]").forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
 $("#tabStyle").addEventListener("click", () => setTab("layout"));
+// style 창이 열린 상태에서 썸네일·슬라이더 말고 다른 곳(사진, 빈 배경)을 한 번 누르면 원래 창으로
+document.addEventListener("pointerdown", (e) => {
+  if (app.dataset.mode !== "style") return;
+  if (e.target.closest(".thumb, .ctl, #tabStyle")) return;
+  e.stopPropagation();
+  setTab("layout");
+}, true);
 let bandBefore = null;
 $("#bandSize").addEventListener("input", () => {
   if (!doc.layout) return;
