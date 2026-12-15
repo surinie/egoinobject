@@ -26,6 +26,7 @@ const ui = {
   bandPattern: "orange",
   stampPattern: "orange",
   stampColor: PATTERNS.orange.color,
+  stampPicked: false,        // 스탬프 썸네일을 고르기 전엔 선택 표시·click! 안내 없음
 };
 let doc = {
   layout: null,              // { type, pattern, cell }
@@ -57,7 +58,43 @@ function buildThumbs() {
   });
 }
 
+/* ---------- 3b. 탭 모양 (픽셀 계단) ----------
+   dock 좌표: y 0–13 윗칸 / 13–39 탭 / 39–52 패널 윗줄, 탭 x = 0·102·204·306, 픽셀 1칸 = 13 */
+const SVGNS = "http://www.w3.org/2000/svg";
+function drawDock() {
+  const svg = $("#dockShape");
+  svg.replaceChildren();
+  const add = (x, y, w, h, fill, stroke) => {
+    const r = document.createElementNS(SVGNS, "rect");
+    Object.entries({ x, y, width: w, height: h, fill }).forEach(([k, v]) => r.setAttribute(k, v));
+    if (stroke) { r.setAttribute("stroke", "#000"); r.setAttribute("stroke-width", "1"); }
+    svg.append(r);
+  };
+  const B = (x, y, w, h) => add(x, y, w, h, "#000");
+  const Wt = (x0, x1) => add(x0 + 0.5, 13.5, x1 - x0, 26, "#fff", true);  // 흰 탭 (테두리 1px, 한 번에 그려 이음새 없음)
+  const bg = (x, y, w, h) => add(x, y, w, h, "#fff");                     // 계단 사이 흰 칸
+
+  const mode = app.dataset.mode, tab = app.dataset.tab;
+  if (mode === "style" || tab === "layout") {
+    if (mode !== "style") { Wt(102, 204); Wt(204, 306); }
+    B(0, 13, 102, 26); B(102, 26, 13, 13); B(0, 0, 13, 13);
+  } else if (tab === "stamp") {
+    Wt(-1, 102); Wt(204, 306);
+    bg(89, 12, 13, 14);
+    B(102, 13, 102, 26); B(89, 26, 13, 13); B(76, 13, 13, 13);
+  } else if (tab === "text") {
+    Wt(-1, 102); Wt(102, 204);
+    B(204, 13, 102, 26); B(191, 13, 13, 13); B(306, 26, 13, 13); B(306, 0, 13, 13);
+  }
+  if (mode !== "style") {
+    B(0, 39, 421, 13);       // 패널 윗줄
+    bg(380, 39, 13, 13);     // 패널 오른쪽 흰 구멍
+    B(408, 26, 13, 13);      // 오른쪽 끝 솟은 칸
+  }
+}
+
 function syncUI() {
+  drawDock();
   document.querySelectorAll(".tab[data-tab]").forEach((t) =>
     t.classList.toggle("active", t.dataset.tab === app.dataset.tab));
   document.querySelectorAll(".thumb.layout").forEach((t) =>
@@ -65,11 +102,11 @@ function syncUI() {
   document.querySelectorAll("#styleStamps .thumb").forEach((t) =>
     t.classList.toggle("selected", t.dataset.pattern === ui.bandPattern));
   document.querySelectorAll("#stampThumbs .thumb").forEach((t) =>
-    t.classList.toggle("selected", t.dataset.pattern === ui.stampPattern));
+    t.classList.toggle("selected", ui.stampPicked && t.dataset.pattern === ui.stampPattern));
   app.classList.toggle("has-image", !!photo);
   app.classList.toggle("has-stamps", doc.stamps.length > 0);
   app.classList.toggle("show-click-hint",
-    !!photo && app.dataset.mode === "tabs" && app.dataset.tab === "stamp" && doc.stamps.length === 0);
+    !!photo && ui.stampPicked && app.dataset.mode === "tabs" && app.dataset.tab === "stamp" && doc.stamps.length === 0);
   $("#btnUndo").disabled = past.length === 0;
   $("#btnRedo").disabled = future.length === 0;
 }
@@ -104,6 +141,7 @@ const stampCell = () => +$("#stampSize").value * 2;
 
 function pickStamp(p) {
   ui.stampPattern = p;
+  ui.stampPicked = true;
   ui.stampColor = PATTERNS[p].color;
   $("#stampColor").value = ui.stampColor;
   syncUI();
@@ -204,6 +242,7 @@ canvas.addEventListener("pointerdown", (e) => {
   const p = toCanvas(e);
 
   if (app.dataset.tab === "stamp") {
+    ui.stampPicked = true;
     const before = snap();
     doc.stamps.push({ pattern: ui.stampPattern, x: p.x, y: p.y, cell: stampCell(), color: ui.stampColor });
     commit(before);
@@ -255,7 +294,6 @@ $("#bandSize").addEventListener("input", () => {
 $("#bandSize").addEventListener("change", () => { if (bandBefore) commit(bandBefore); bandBefore = null; });
 $("#stampColor").addEventListener("input", (e) => { ui.stampColor = e.target.value; });
 $("#fileInput").addEventListener("change", (e) => readFile(e.target.files[0]));
-$("#fileInput2").addEventListener("change", (e) => readFile(e.target.files[0]));
 $("#btnSample").addEventListener("click", () => loadImage("assets/sample.jpg"));
 $("#btnUndo").addEventListener("click", undo);
 $("#btnRedo").addEventListener("click", redo);
@@ -266,6 +304,18 @@ $("#btnExport").addEventListener("click", () => {
   a.href = canvas.toDataURL("image/png");
   a.click();
 });
+
+/* ---------- 9. 화면 맞춤 (421×749 원본 비율 유지) ---------- */
+function fit() {
+  const pad = innerWidth > 461 ? 40 : 0;
+  const sc = Math.min(1, innerWidth / 421);
+  app.style.transform = sc < 1 ? `scale(${sc})` : "";
+  const vp = $("#viewport");
+  vp.style.padding = `${pad}px 0`;
+  vp.style.height = `${749 * sc + pad * 2}px`;
+}
+addEventListener("resize", fit);
+fit();
 
 buildThumbs();
 syncUI();

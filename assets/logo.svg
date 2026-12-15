@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40">
-  <!-- 플레이스홀더: 최종본은 Space Mono Bold 기준으로 아웃라인 처리 권장 -->
-  <rect width="200" height="40" fill="#000"/>
-  <text x="10" y="27" fill="#fff" font-family="Space Mono, monospace" font-weight="700" font-size="22" letter-spacing="0.4">eg<tspan fill="#000">o</tspan>in<tspan fill="#000">o</tspan>bject</text>
-  <circle cx="46.5" cy="20.5" r="5.5" fill="#fff"/><circle cx="99.3" cy="20.5" r="5.5" fill="#fff"/>
-</svg>
