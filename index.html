@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>egoinobject — image editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ───────── APP SHELL (모바일 프레임 1개) ───────── -->
+  <main class="app" id="app" data-tab="layout" data-mode="tabs">
+
+    <!-- 1. HEADER : 로고 + 다음/저장 버튼 -->
+    <header class="app-header">
+      <h1 class="logo" aria-label="egoinobject">eg<i class="dot"></i>in<i class="dot"></i>bject</h1>
+      <button class="btn-next" id="btnExport" aria-label="이미지 저장">
+        <img src="assets/icon-arrow-circle.svg" alt="" />
+      </button>
+    </header>
+
+    <!-- 2. STAGE : 프레임 + 이미지 캔버스 -->
+    <section class="stage">
+      <div class="frame" id="frame">
+        <canvas id="canvas" width="900" height="1200"></canvas>
+
+        <!-- 이미지가 없을 때 -->
+        <div class="empty" id="empty">
+          <label class="empty-btn">
+            <input type="file" accept="image/*" id="fileInput" hidden />
+            <span class="plus">+</span>
+            <span>이미지 넣기</span>
+          </label>
+          <button class="sample-btn" id="btnSample">샘플 사진으로 시작</button>
+        </div>
+
+        <!-- 스탬프 탭 첫 진입 시 안내 (wireframe: click!) -->
+        <div class="hint-overlay" id="clickHint"><span>click!</span></div>
+      </div>
+
+      <div class="stage-bar">
+        <label class="swap-btn" id="swapBtn">
+          <input type="file" accept="image/*" id="fileInput2" hidden />사진 변경
+        </label>
+        <div class="history">
+          <button id="btnUndo" aria-label="되돌리기"><img src="assets/icon-arrow-left.svg" alt="" /></button>
+          <button id="btnRedo" aria-label="다시하기"><img src="assets/icon-arrow-right.svg" alt="" /></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TOOL DOCK : 탭바 + 패널 -->
+    <section class="dock">
+      <!-- 픽셀 계단 장식 -->
+      <span class="px px-a"></span>
+      <span class="px px-b"></span>
+      <span class="px px-c"></span>
+
+      <nav class="tabbar" role="tablist">
+        <button class="tab" data-tab="layout" role="tab">layout</button>
+        <button class="tab" data-tab="stamp" role="tab">stamp</button>
+        <button class="tab" data-tab="text" role="tab">text</button>
+        <!-- layout 선택 후 열리는 style 모드 전용 탭 -->
+        <button class="tab tab-style" id="tabStyle">style</button>
+      </nav>
+
+      <div class="panels">
+        <!-- 3-1. LAYOUT -->
+        <div class="panel" data-panel="layout">
+          <div class="row thumbs" id="layoutThumbs"></div>
+        </div>
+
+        <!-- 3-1b. STYLE (layout → 패턴/사이즈 지정) -->
+        <div class="panel" data-panel="style">
+          <div class="row">
+            <div class="thumbs" id="styleStamps"></div>
+            <div class="controls">
+              <label class="ctl">size <input type="range" id="bandSize" min="4" max="20" value="9" /></label>
+            </div>
+          </div>
+          <div class="row thumbs" id="styleLayouts"></div>
+        </div>
+
+        <!-- 3-2. STAMP -->
+        <div class="panel" data-panel="stamp">
+          <div class="row">
+            <div class="thumbs" id="stampThumbs"></div>
+            <div class="controls">
+              <label class="ctl">size <input type="range" id="stampSize" min="3" max="16" value="7" /></label>
+              <label class="ctl ctl-color" id="colorCtl">color
+                <input type="color" id="stampColor" value="#e3f24a" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-3. TEXT -->
+        <div class="panel" data-panel="text">
+          <p class="guide">텍스트를 배치하고 싶은 위치에 드래그 해보세요</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

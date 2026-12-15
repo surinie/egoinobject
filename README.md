@@ -1,1 +1,47 @@
-# egoinobject
+# egoinobject — frame · stamp · text editor
+
+이미지 편집 앱의 일부 프로토타입. 와이어프레임의 세 섹션(layout / stamp / text)을 각각 위에서 아래로 진행하는 흐름으로 구현했습니다.
+
+| 섹션 | 흐름 |
+|---|---|
+| **layout** | 레이아웃 썸네일 선택 → `style` 패널에서 패턴·사이즈 지정 → 프레임 영역이 픽셀 패턴으로 채워짐 |
+| **stamp** | 스탬프 탭 진입 시 `click!` 안내 → 사진 클릭마다 스탬프 추가 → 첫 스탬프 후 `color` 옵션 노출 |
+| **text** | 안내 문구 → 사진 위를 문지르면(드래그) 경로를 따라 `eg●in●bject` 글자가 하나씩 놓임. 다음 드래그에서 이어짐 |
+
+- 헤더 → 버튼: 결과 PNG 저장
+- 사진 아래 ← → : 되돌리기 / 다시하기
+
+## 파일 구조
+
+```
+index.html      화면 구조 (header / stage / dock)
+style.css       스타일, 픽셀 계단 장식
+app.js          캔버스 렌더링 + 인터랙션
+assets/         이미지 요소
+```
+
+## 이미지 요소
+
+| 파일 | 용도 | 규격 / 비고 |
+|---|---|---|
+| `logo.svg` | 헤더 로고 `eg●in●bject` | 'o'를 원형 점으로 치환. 최종본은 아웃라인 처리 권장 |
+| `icon-arrow-circle.svg` | 헤더 다음/저장 버튼 | 30×30, 흰 원 + 검은 화살표 |
+| `icon-arrow-left.svg` / `icon-arrow-right.svg` | 되돌리기 / 다시하기 | 22×22, 회색 1.2px 라인 |
+| `layout-bands.svg` | 레이아웃 1: 위·아래 띠 | 54×54 썸네일 |
+| `layout-bottom.svg` | 레이아웃 2: 하단 절반 | 54×54 썸네일 |
+| `layout-side.svg` | 레이아웃 3: 좌측 절반 | 54×54 썸네일 |
+| `stamp-orange.svg` | 스탬프 A | 11×11 픽셀 그리드, #ff5a00 |
+| `stamp-blue.svg` | 스탬프 B | 11×11 픽셀 그리드, #4b55ff |
+| `stamp-maroon.svg` | 스탬프 C | 11×11 픽셀 그리드, #7a2a3c |
+| `sample.jpg` | 샘플 사진 | 3:4 비율 |
+
+스탬프는 `app.js`의 `PATTERNS`에 같은 그리드 데이터로 들어 있어서 캔버스에서 크기·색을 바꿔 그립니다. 스탬프를 추가하려면 SVG 한 장과 `PATTERNS` 항목 하나를 함께 추가하면 됩니다.
+
+폰트: Space Mono 700 (로고·텍스트), Inter (UI) — Google Fonts
+
+## 로컬 실행
+
+```
+python3 -m http.server
+```
+→ http://localhost:8000
