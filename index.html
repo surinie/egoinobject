@@ -19,7 +19,7 @@
       h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
     })(document);
   </script>
-  <link rel="stylesheet" href="style.css?v=202612160507" />
+  <link rel="stylesheet" href="style.css?v=202612160511" />
 </head>
 <body>
 <div class="viewport" id="viewport">
@@ -37,6 +37,7 @@
     <!-- 2. STAGE -->
     <div class="frame" id="frame">
       <canvas id="canvas" width="900" height="1200"></canvas>
+      <img class="result" id="resultImg" alt="저장된 이미지" />
       <div class="hint-overlay"><span>click!</span></div>
     </div>
 
@@ -55,6 +56,7 @@
         <button class="tab" data-tab="stamp" role="tab">stamp</button>
         <button class="tab" data-tab="text" role="tab">text</button>
         <button class="tab tab-style" id="tabStyle">style</button>
+        <span class="tab tab-done">save</span>
       </nav>
 
       <div class="panel-bg"></div>
@@ -78,6 +80,13 @@
         <label class="ctl ctl-color">color <input type="color" id="stampColor" value="#e3f24a" /></label>
       </div>
 
+      <!-- 4. 저장 완료 -->
+      <div class="panel" data-panel="done">
+        <p class="done-title">저장 완료</p>
+        <p class="done-sub">기기의 사진 또는 다운로드 폴더에서 확인할 수 있어요</p>
+        <button class="btn-restart" id="btnRestart">다시하기</button>
+      </div>
+
       <!-- 3-3. text -->
       <div class="panel" data-panel="text">
         <p class="guide">텍스트를 배치하고 싶은 위치에 드래그 해보세요</p>
@@ -85,6 +94,6 @@
     </section>
   </main>
 </div>
-<script src="app.js?v=202612160507"></script>
+<script src="app.js?v=202612160511"></script>
 </body>
 </html>

@@ -75,8 +75,8 @@ function drawDock() {
   const bg = (x, y, w, h) => add(x, y, w, h, "#fff");                     // 계단 사이 흰 칸
 
   const mode = app.dataset.mode, tab = app.dataset.tab;
-  if (mode === "style" || tab === "layout") {
-    if (mode !== "style") { Wt(102, 204); Wt(204, 306); }
+  if (mode === "style" || mode === "done" || tab === "layout") {
+    if (mode === "tabs") { Wt(102, 204); Wt(204, 306); }
     B(0, 13, 102, 26); B(102, 26, 13, 13); B(0, 0, 13, 13);
   } else if (tab === "stamp") {
     Wt(-1, 102); Wt(204, 306);
@@ -422,12 +422,27 @@ $("#bandSize").addEventListener("change", () => { if (bandBefore) commit(bandBef
 $("#stampColor").addEventListener("input", (e) => { ui.stampColor = e.target.value; });
 $("#btnUndo").addEventListener("click", undo);
 $("#btnRedo").addEventListener("click", redo);
+// → : 저장 후 완료 화면
 $("#btnExport").addEventListener("click", () => {
-  if (!photo) return;
+  if (!photo || app.dataset.mode === "done") return;
+  render();
+  const url = canvas.toDataURL("image/png");
   const a = document.createElement("a");
   a.download = "egoinobject.png";
-  a.href = canvas.toDataURL("image/png");
+  a.href = url;
   a.click();
+  $("#resultImg").src = url;
+  app.dataset.mode = "done";
+  syncUI();
+});
+
+// 다시하기 : 편집 내용을 비우고 layout 탭으로
+$("#btnRestart").addEventListener("click", () => {
+  doc = { layout: null, stamps: [], letters: [], letterIdx: 0 };
+  past = []; future = [];
+  ui.stampPicked = false;
+  setTab("layout");
+  render();
 });
 
 /* ---------- 9. 화면 맞춤 (421×749 원본 비율 유지) ---------- */

@@ -155,5 +155,37 @@ button { font: inherit; background: none; border: 0; cursor: pointer; color: inh
   font-size: 10px; line-height: 12px; color: var(--paper); letter-spacing: -0.01em;
 }
 
+/* ───────── 4. 저장 완료 화면 ───────── */
+.result { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.app[data-mode="done"] .result { display: block; }
+.app[data-mode="done"] .btn-next,
+.app[data-mode="done"] .history,
+.app[data-mode="done"] .tab[data-tab],
+.app[data-mode="done"] .hint-overlay { display: none; }
+.tab-done { left: 0; color: var(--paper); display: none; cursor: default; }
+.app[data-mode="done"] .tab-done { display: block; }
+.app[data-mode="done"] [data-panel="done"] { display: block; }
+
+.done-title {
+  position: absolute; left: 25px; top: 59px;
+  font-size: 17px; line-height: 20px; color: var(--paper);
+}
+.done-sub {
+  position: absolute; left: 25px; top: 85px;
+  font-size: 9px; line-height: 12px; color: #9a9a9a;
+}
+.btn-restart {
+  position: absolute; left: 294px; top: 65px;
+  width: 102px; height: 26px;
+  background: var(--paper); color: var(--ink);
+  font-size: 13px; line-height: 26px; text-align: center;
+}
+/* 버튼 왼쪽 위 픽셀 한 칸 (탭 계단 모티프) */
+.btn-restart::before {
+  content: ""; position: absolute; left: 0; top: 0;
+  width: 13px; height: 13px; background: var(--ink);
+}
+.btn-restart:active { background: #d9d9d9; }
+
 .app.has-image[data-tab="stamp"] #canvas { cursor: crosshair; }
 .app.has-image[data-tab="text"]  #canvas { cursor: text; }
