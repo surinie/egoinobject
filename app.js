@@ -104,6 +104,7 @@ function syncUI() {
   document.querySelectorAll("#stampThumbs .thumb").forEach((t) =>
     t.classList.toggle("selected", ui.stampPicked && t.dataset.pattern === ui.stampPattern));
   app.classList.toggle("has-image", !!photo);
+  app.dataset.layout = doc.layout?.type ?? "";
   app.classList.toggle("has-stamps", doc.stamps.length > 0);
   app.classList.toggle("show-click-hint",
     !!photo && ui.stampPicked && app.dataset.mode === "tabs" && app.dataset.tab === "stamp" && doc.stamps.length === 0);
@@ -157,12 +158,6 @@ function loadImage(src) {
   };
   img.src = src;
 }
-function readFile(file) {
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => loadImage(r.result);
-  r.readAsDataURL(file);
-}
 
 /* ---------- 6. 렌더 ---------- */
 function drawPattern(name, x, y, cell, color, c = ctx) {
@@ -198,8 +193,8 @@ function drawPhoto(x, y, w, h) {
 
 // 엇갈린 물방울 무늬. firstRow = 첫 줄 중심 y, x0 = 첫 줄 첫 점 중심 x (영역 기준)
 function drawDots(x, y, w, h, color, firstRow, x0) {
-  const k = doc.layout.cell / 22.5;        // size 슬라이더 (기본 9 → 원본 크기)
-  const step = 194.8 * k, r = 50.7 * k;
+  const k = 1;                              // 고정 크기 (size 슬라이더 없음)
+  const step = 194.8, r = 50.7;
   ctx.save();
   ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   ctx.fillStyle = LIME; ctx.fillRect(x, y, w, h);
@@ -346,8 +341,6 @@ $("#bandSize").addEventListener("input", () => {
 });
 $("#bandSize").addEventListener("change", () => { if (bandBefore) commit(bandBefore); bandBefore = null; });
 $("#stampColor").addEventListener("input", (e) => { ui.stampColor = e.target.value; });
-$("#fileInput").addEventListener("change", (e) => readFile(e.target.files[0]));
-$("#btnSample").addEventListener("click", () => loadImage("assets/sample.jpg"));
 $("#btnUndo").addEventListener("click", undo);
 $("#btnRedo").addEventListener("click", redo);
 $("#btnExport").addEventListener("click", () => {
@@ -372,4 +365,5 @@ fit();
 
 buildThumbs();
 syncUI();
+loadImage("assets/sample.jpg");   // 이미지 고정
 document.fonts?.ready.then(render);
