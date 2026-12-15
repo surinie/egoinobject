@@ -75,7 +75,7 @@ function drawDock() {
   const bg = (x, y, w, h) => add(x, y, w, h, "#fff");                     // 계단 사이 흰 칸
 
   const mode = app.dataset.mode, tab = app.dataset.tab;
-  if (mode === "style" || mode === "done" || tab === "layout") {
+  if (mode === "style" || tab === "layout") {
     if (mode === "tabs") { Wt(102, 204); Wt(204, 306); }
     B(0, 13, 102, 26); B(102, 26, 13, 13); B(0, 0, 13, 13);
   } else if (tab === "stamp") {
@@ -323,6 +323,9 @@ function drawLetter(l) {
   if (l.ch === "o") {
     const d = dotMetrics();
     ctx.beginPath(); ctx.arc(d.cx, d.cy, d.r, 0, Math.PI * 2); ctx.fill();
+    // 로고처럼 안쪽 오른쪽 위에 흰 점
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(d.cx + d.r * 0.6, d.cy - d.r * 0.4, d.r * 0.24, 0, Math.PI * 2); ctx.fill();
   } else {
     ctx.font = fontCss();
     ctx.textBaseline = "alphabetic";
