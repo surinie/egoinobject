@@ -38,7 +38,7 @@ assets/         이미지 요소
 
 스탬프는 `app.js`의 `PATTERNS`에 같은 그리드 데이터로 들어 있어서 캔버스에서 크기·색을 바꿔 그립니다. 스탬프를 추가하려면 SVG 한 장과 `PATTERNS` 항목 하나를 함께 추가하면 됩니다.
 
-폰트: Space Mono 700 (로고·텍스트), Inter (UI) — Google Fonts
+폰트: 로고·텍스트 = Adobe Fonts kit `blb3bbb` (app.js의 LOGO_FONT_FAMILY로 고정 가능), UI = Inter (Google Fonts)
 
 ## 로컬 실행
 

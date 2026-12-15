@@ -239,9 +239,43 @@ function drawBase() {
 }
 
 const FONT_SIZE = 66;
+
+/* 로고 폰트 : Adobe Fonts kit(blb3bbb)에서 불러온 폰트를 자동으로 찾아 씀.
+   특정 폰트/굵기로 고정하려면 아래 두 값을 채우면 됨 (예: "neue-machina", 700) */
+const LOGO_FONT_FAMILY = "";
+const LOGO_FONT_WEIGHT = 0;
+const UI_FAMILIES = ["inter"];
+const logoFont = { family: LOGO_FONT_FAMILY || null, weight: LOGO_FONT_WEIGHT || 700 };
+const fontCss = () => `${logoFont.weight} ${FONT_SIZE}px ${logoFont.family ? `"${logoFont.family}", ` : ""}sans-serif`;
+
+async function detectLogoFont() {
+  if (!LOGO_FONT_FAMILY) {
+    const faces = [...document.fonts].filter((f) =>
+      !UI_FAMILIES.includes(f.family.replace(/["']/g, "").toLowerCase()) && f.style === "normal");
+    if (!faces.length) return;
+    const fam = faces[0].family.replace(/["']/g, "");
+    const weights = faces.filter((f) => f.family.replace(/["']/g, "") === fam).map((f) => parseInt(f.weight) || 400);
+    logoFont.family = fam;
+    logoFont.weight = weights.includes(700) ? 700 : Math.max(...weights);
+  }
+  try { await document.fonts.load(fontCss(), "egoinbjct"); } catch (e) {}
+  console.info("[egoinobject] logo font:", logoFont.family, logoFont.weight);
+  render();
+}
+addEventListener("typekit-active", detectLogoFont);
+document.fonts?.addEventListener?.("loadingdone", () => { if (!logoFont.family) detectLogoFont(); });
+
+// 'o' 자리의 점 : 그 폰트의 x-height와 'o' 폭에 맞춰 크기·위치 결정
+function dotMetrics() {
+  ctx.font = fontCss();
+  const xh = ctx.measureText("x").actualBoundingBoxAscent || FONT_SIZE * 0.5;
+  const adv = ctx.measureText("o").width;
+  const r = Math.min(xh * 0.53, adv * 0.45);
+  return { adv, r, cx: adv / 2, cy: -xh / 2 };
+}
 function glyphAdvance(ch) {
-  ctx.font = `700 ${FONT_SIZE}px "Space Mono", monospace`;
-  return ch === "o" ? FONT_SIZE * 0.62 : ctx.measureText(ch).width;
+  ctx.font = fontCss();
+  return ch === "o" ? dotMetrics().adv : ctx.measureText(ch).width;
 }
 function drawLetter(l) {
   ctx.save();
@@ -249,10 +283,10 @@ function drawLetter(l) {
   ctx.rotate(l.angle);
   ctx.fillStyle = "#000";
   if (l.ch === "o") {
-    const r = FONT_SIZE * 0.26;
-    ctx.beginPath(); ctx.arc(r + 2, -FONT_SIZE * 0.27, r, 0, Math.PI * 2); ctx.fill();
+    const d = dotMetrics();
+    ctx.beginPath(); ctx.arc(d.cx, d.cy, d.r, 0, Math.PI * 2); ctx.fill();
   } else {
-    ctx.font = `700 ${FONT_SIZE}px "Space Mono", monospace`;
+    ctx.font = fontCss();
     ctx.textBaseline = "alphabetic";
     ctx.fillText(l.ch, 0, 0);
   }
@@ -302,7 +336,7 @@ canvas.addEventListener("pointermove", (e) => {
   // 문지른 거리만큼 글자를 하나씩 경로 위에 내려놓음
   while (doc.letterIdx < LOGO.length) {
     const ch = LOGO[doc.letterIdx];
-    const adv = glyphAdvance(ch) + 2;
+    const adv = glyphAdvance(ch) + 1;
     const dx = p.x - stroke.anchor.x, dy = p.y - stroke.anchor.y;
     const dist = Math.hypot(dx, dy);
     if (dist < adv) break;
@@ -371,4 +405,4 @@ addEventListener("resize", fit);
 fit();
 
 
-document.fonts?.ready.then(render);
+document.fonts?.ready.then(detectLogoFont);
