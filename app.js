@@ -323,7 +323,14 @@ function endStroke() {
 canvas.addEventListener("pointerup", endStroke);
 canvas.addEventListener("pointercancel", endStroke);
 
-/* ---------- 8. 바인딩 ---------- */
+/* ---------- 8. 시작 : 레이아웃 탭 + 고정 이미지 ---------- */
+app.dataset.mode = "tabs";
+app.dataset.tab = "layout";
+buildThumbs();
+syncUI();
+loadImage("assets/sample.jpg");   // 이미지 고정
+
+/* ---------- 8b. 바인딩 ---------- */
 document.querySelectorAll(".tab[data-tab]").forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
 $("#tabStyle").addEventListener("click", () => setTab("layout"));
 // style 창이 열린 상태에서 썸네일·슬라이더 말고 다른 곳(사진, 빈 배경)을 한 번 누르면 원래 창으로
@@ -363,7 +370,5 @@ function fit() {
 addEventListener("resize", fit);
 fit();
 
-buildThumbs();
-syncUI();
-loadImage("assets/sample.jpg");   // 이미지 고정
+
 document.fonts?.ready.then(render);
