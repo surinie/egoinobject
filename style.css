@@ -64,7 +64,7 @@ button { font: inherit; background: none; border: 0; cursor: pointer; color: inh
 #canvas { width: 100%; height: 100%; display: block; }
 
 .hint-overlay {
-  position: absolute; inset: 0; background: rgba(0,0,0,.28);
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.28);
   display: none; align-items: center; justify-content: center; pointer-events: none;
 }
 .hint-overlay span { color: #fff; font-size: 22px; }
@@ -102,7 +102,7 @@ button { font: inherit; background: none; border: 0; cursor: pointer; color: inh
 .app[data-mode="style"] .tab-style { display: block; }
 
 /* panels */
-.panel { position: absolute; inset: 0; display: none; z-index: 1; color: var(--paper); }
+.panel { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; z-index: 1; color: var(--paper); }
 .app[data-mode="tabs"][data-tab="layout"] [data-panel="layout"],
 .app[data-mode="tabs"][data-tab="stamp"]  [data-panel="stamp"],
 .app[data-mode="tabs"][data-tab="text"]   [data-panel="text"],
@@ -115,7 +115,7 @@ button { font: inherit; background: none; border: 0; cursor: pointer; color: inh
 .thumb { position: relative; width: 53px; height: 53px; display: block; }
 .thumb img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .thumb.selected::after {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   box-shadow: inset 0 0 0 1.5px var(--paper);
 }
 .thumb.layout.selected img { filter: brightness(.68); }
@@ -179,7 +179,7 @@ button { font: inherit; background: none; border: 0; cursor: pointer; color: inh
 }
 .btn-restart {
   position: absolute; left: 0; right: 0; top: 426px; margin: 0 auto;
-  width: max-content;
+  width: 140px; text-align: center;
   font-size: 17px; line-height: 22px; color: var(--ink);
   text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
 }

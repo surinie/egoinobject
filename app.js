@@ -63,7 +63,7 @@ function buildThumbs() {
 const SVGNS = "http://www.w3.org/2000/svg";
 function drawDock() {
   const svg = $("#dockShape");
-  svg.replaceChildren();
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
   const add = (x, y, w, h, fill, stroke) => {
     const r = document.createElementNS(SVGNS, "rect");
     Object.entries({ x, y, width: w, height: h, fill }).forEach(([k, v]) => r.setAttribute(k, v));
@@ -99,13 +99,13 @@ function syncUI() {
   document.querySelectorAll(".tab[data-tab]").forEach((t) =>
     t.classList.toggle("active", t.dataset.tab === app.dataset.tab));
   document.querySelectorAll(".thumb.layout").forEach((t) =>
-    t.classList.toggle("selected", doc.layout?.type === t.dataset.layout));
+    t.classList.toggle("selected", (doc.layout && doc.layout.type) === t.dataset.layout));
   document.querySelectorAll("#styleStamps .thumb").forEach((t) =>
     t.classList.toggle("selected", t.dataset.pattern === ui.bandPattern));
   document.querySelectorAll("#stampThumbs .thumb").forEach((t) =>
     t.classList.toggle("selected", ui.stampPicked && t.dataset.pattern === ui.stampPattern));
   app.classList.toggle("has-image", !!photo);
-  app.dataset.layout = doc.layout?.type ?? "";
+  app.dataset.layout = doc.layout ? doc.layout.type : "";
   app.classList.toggle("has-stamps", doc.stamps.length > 0);
   app.classList.toggle("show-click-hint",
     !!photo && ui.stampPicked && app.dataset.mode === "tabs" && app.dataset.tab === "stamp" && doc.stamps.length === 0);
@@ -125,7 +125,7 @@ function setTab(tab) { app.dataset.mode = "tabs"; app.dataset.tab = tab; syncUI(
 function pickLayout(type) {
   if (!photo) return;
   const before = snap();
-  doc.layout = doc.layout?.type === type && app.dataset.mode === "tabs"
+  doc.layout = doc.layout && doc.layout.type === type && app.dataset.mode === "tabs"
     ? null
     : { type, pattern: ui.bandPattern, cell: bandCell() };
   if (doc.layout) app.dataset.mode = "style";       // 레이아웃 선택 → style 패널
@@ -264,16 +264,17 @@ function drawEyes(x, y, w, h, sc) {
 
 function drawBase() {
   const L = doc.layout;
-  if (L?.type === "bottom") {                       // 위 사진 / 아래 패턴
+  const type = L ? L.type : null;
+  if (type === "bottom") {                       // 위 사진 / 아래 패턴
     drawPhoto(0, 0, W, SPLIT_Y);
     drawStyleBlock(0, SPLIT_Y, W, H - SPLIT_Y, L.pattern, 86.8, 17.4);
-  } else if (L?.type === "side") {                  // 왼쪽 패턴+눈 / 오른쪽 사진
+  } else if (type === "side") {                  // 왼쪽 패턴+눈 / 오른쪽 사진
     drawPhoto(W / 2, 0, W / 2, H);
     drawStyleBlock(0, 0, W / 2, SPLIT_Y, L.pattern, 120.4, 36.9);
     drawEyes(0, SPLIT_Y, W / 2, H - SPLIT_Y, SCHEMES[L.pattern]);
   } else {
     drawPhoto(0, 0, W, H);
-    if (L?.type === "bands") drawBands();
+    if (type === "bands") drawBands();
   }
 }
 
@@ -302,7 +303,8 @@ async function detectLogoFont() {
   render();
 }
 addEventListener("typekit-active", detectLogoFont);
-document.fonts?.addEventListener?.("loadingdone", () => { if (!logoFont.family) detectLogoFont(); });
+if (document.fonts && document.fonts.addEventListener)
+  document.fonts.addEventListener("loadingdone", () => { if (!logoFont.family) detectLogoFont(); });
 
 // 'o' 자리의 점 : 그 폰트의 x-height와 'o' 폭에 맞춰 크기·위치 결정
 function dotMetrics() {
@@ -419,7 +421,7 @@ document.addEventListener("pointerdown", (e) => {
 let bandBefore = null;
 $("#bandSize").addEventListener("input", () => {
   if (!doc.layout) return;
-  bandBefore ??= snap();
+  if (!bandBefore) bandBefore = snap();
   doc.layout.cell = bandCell(); render();
 });
 $("#bandSize").addEventListener("change", () => { if (bandBefore) commit(bandBefore); bandBefore = null; });
@@ -488,4 +490,4 @@ function goFullscreen() {
 document.addEventListener("pointerdown", goFullscreen, { once: true, capture: true });
 
 
-document.fonts?.ready.then(detectLogoFont);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(detectLogoFont);
